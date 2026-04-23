@@ -1,0 +1,31 @@
+Event = sistem “jika terjadi → lakukan sesuatu”
+
+| Script biasa    | Event           |
+| --------------- | --------------- |
+| Harus dipanggil | Jalan otomatis  |
+| Dicek manual    | Dipicu kejadian |
+| Boros performa  | Efisien         |
+
+
+Chunk = potongan kecil dari sesuatu yang besar agar mudah diproses
+
+
+
+Anchored = menentukan apakah sebuah Part TERIKAT atau BEBAS dari fisika
+
+Nilainya cuma 2:
+
+true
+❌ Tidak jatuh
+❌ Tidak terdorong
+❌ Tidak bereaksi dengan gravitasi
+❌ Tidak bergerak walau ditabrak
+
+
+false
+Part BEBAS (kena fisika)
+Artinya:
+✅ Bisa jatuh
+✅ Bisa terdorong
+✅ Bisa ditabrak
+✅ Kena gravitasi

@@ -1,0 +1,12 @@
+# Rojo build outputs
+/StoneAcademyObby.rbxlx
+
+# Roblox Studio lock files
+/*.rbxl.lock
+/*.rbxlx.lock
+
+# Aftman local tool cache
+/.aftman/
+
+# Rojo sourcemaps
+/sourcemap.json

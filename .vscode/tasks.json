@@ -1,0 +1,76 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Rojo: Serve",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tools/run-rojo.ps1",
+        "serve",
+        "default.project.json"
+      ],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Rojo: Build Place",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tools/run-rojo.ps1",
+        "build",
+        "default.project.json",
+        "-o",
+        "StoneAcademyObby.rbxlx"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Roblox: Publish Place (Open Cloud)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tools/publish-roblox.ps1",
+        "-UniverseId",
+        "${input:robloxUniverseId}",
+        "-PlaceId",
+        "${input:robloxPlaceId}",
+        "-VersionType",
+        "${input:robloxVersionType}"
+      ],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "robloxUniverseId",
+      "type": "promptString",
+      "description": "Roblox Universe ID"
+    },
+    {
+      "id": "robloxPlaceId",
+      "type": "promptString",
+      "description": "Roblox Place ID"
+    },
+    {
+      "id": "robloxVersionType",
+      "type": "pickString",
+      "description": "Roblox publish mode",
+      "options": [
+        "published",
+        "saved"
+      ],
+      "default": "published"
+    }
+  ]
+}

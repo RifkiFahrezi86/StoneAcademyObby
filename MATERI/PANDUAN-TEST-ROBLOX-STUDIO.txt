@@ -1,0 +1,31 @@
+PANDUAN SINGKAT TEST DI ROBLOX STUDIO
+
+Cara paling cepat untuk mencoba game ini:
+
+1. Buka Roblox Studio.
+2. Pilih Open.
+3. Buka file StoneAcademyObby.rbxlx dari folder project ini.
+4. Tekan Play.
+
+Yang perlu dicek saat game jalan:
+- Menu utama muncul.
+- Kamera menu bergerak pelan.
+- Lobby pantai/ocean terlihat.
+- Tombol Play Run bisa dipakai.
+- Countdown jalan.
+- Checkpoint bekerja.
+- Coin bisa diambil.
+- Trail Boutique bisa dibuka.
+- Finish screen muncul saat tamat.
+
+Kalau mau edit dari VS Code sambil test di Studio:
+1. Jalankan task Rojo: Serve di VS Code.
+2. Buka place di Roblox Studio.
+3. Connect plugin Rojo ke server lokal.
+4. Tekan Play Test.
+
+Catatan penting:
+- Untuk test visual dan gameplay lokal, langkah di atas sudah cukup.
+- Untuk DataStore, leaderboard global, gamepass, dan dev product, game harus dipublish dulu.
+- Setelah publish, isi ID monetisasi di src/ReplicatedStorage/Shared/MetaConfig.lua.
+- Aktifkan API Services di Game Settings jika ingin test save data penuh.

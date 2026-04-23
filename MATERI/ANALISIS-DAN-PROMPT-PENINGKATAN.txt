@@ -1,0 +1,288 @@
+================================================================================
+  STONE ACADEMY RUSH — ANALISIS PROYEK & PROMPT PENGEMBANGAN LANJUTAN
+  Tanggal analisis: April 2026
+================================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  BAGIAN 1 — APA YANG SUDAH ADA (FONDASI YANG KUAT)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Sistem yang sudah selesai dan berfungsi:
+  [✓] Rojo project structure (source-first, bukan binary editing)
+  [✓] 6 stage obby dengan tema batu/academy
+  [✓] Checkpoint system dengan respawn ke stage
+  [✓] Coin economy (spawn, collect, auto-save)
+  [✓] Trail shop (beli & equip trail lewat coin)
+  [✓] Countdown timer sebelum run dimulai
+  [✓] Finish overlay dengan run time vs best time
+  [✓] Global leaderboard waktu terbaik (OrderedDataStore)
+  [✓] Global leaderboard wins
+  [✓] Daily reward system (streak 7 hari)
+  [✓] Gamepass & dev product wiring (Double Coins, VIP, Skip Stage, dll)
+  [✓] DataStore persistence (coins, wins, best time, trail ownership)
+  [✓] Custom loading splash (ReplicatedFirst)
+  [✓] Ambient soundscape di lobby
+  [✓] Checkpoint sound + particle feedback
+  [✓] Finish celebration setpiece (trophy, confetti anchor)
+  [✓] Build error recovery (safeBuildStep + emergency spawn)
+  [✓] Menu camera orbit di lobby
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  BAGIAN 2 — MASALAH KRITIS YANG HARUS DIPERBAIKI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MASALAH #1 — UI MENUMPUK DAN TIDAK BISA DITUTUP (PRIORITAS TINGGI)
+  Gejala   : Panel "Global Speedrun" dan "Run Status" selalu tampil di layar
+             dan menimpa menu utama. Tombol X ada tapi tidak terasa responsif.
+  Penyebab : Panel dipasang langsung ke screenGui tanpa z-order management.
+             Ketika menu terbuka, panel kiri tetap visible karena overlay hanya
+             mengatur visibilitasnya sendiri, bukan child panel lainnya.
+  Solusi   : Rancang ulang UI dengan satu "navbar" tipis di atas layar.
+             Panel leaderboard dan status hanya muncul saat in-game (run aktif),
+             bukan saat menu terbuka. Gunakan satu ScreenGui ZIndex per layer.
+
+MASALAH #2 — TEKS MENU BUKAN UNTUK PEMAIN (PRIORITAS TINGGI)
+  Gejala   : Body teks menu berbunyi "Saya ubah tampilannya ke arah Roblox
+             premium..." — ini adalah teks developer, bukan teks untuk pemain.
+  Solusi   : Ganti semua teks menjadi copy yang mengundang pemain untuk bermain.
+             Contoh: "Lompat, hindari, selesaikan. 6 rintangan, 1 pemenang."
+
+MASALAH #3 — MONETIZATION MASIH MUNCUL DI MENU UTAMA (PRIORITAS TINGGI)
+  Gejala   : Tombol Double Coins, VIP Lounge, +120 Coins, +350 Coins, Skip Stage
+             tampil di panel kanan menu, membuat menu terasa seperti toko, bukan
+             game landing screen.
+  Solusi   : Semua monetization pindah ke tombol "Store" yang dedicated.
+             Menu utama hanya tampilkan: judul, deskripsi singkat, Play, Shop.
+
+MASALAH #4 — TIDAK ADA TANDA VISUAL STAGE YANG JELAS DI DUNIA GAME
+  Gejala   : Saat berlari, pemain tidak tahu di stage berapa mereka berada tanpa
+             melihat HUD. Tidak ada papan penanda stage fisik yang mencolok.
+  Solusi   : Buat gate/portal fisik di depan setiap stage dengan nama stage
+             terpampang jelas. Bisa dibuat dari BillboardGui di atas gate.
+
+MASALAH #5 — TIDAK ADA ONBOARDING UNTUK PEMAIN BARU
+  Gejala   : Pemain baru langsung dilempar ke lobby tanpa tutorial.
+  Solusi   : Tambah NPC atau papan "Cara Bermain" di lobby dengan langkah
+             singkat: 1) Tekan Play 2) Capai checkpoint 3) Finish untuk reward.
+
+MASALAH #6 — SOUND ID MENGGUNAKAN ASSET DEFAULT ROBLOX
+  Gejala   : Beberapa sound ID menggunakan rbxasset:// yang tidak konsisten dan
+             mungkin tidak tersedia di semua client.
+  Solusi   : Ganti semua sound ID ke rbxassetid:// dengan ID dari sound pack
+             publik Roblox atau upload audio sendiri.
+
+MASALAH #7 — TIDAK ADA VISUAL FEEDBACK SAAT JATUH/MATI
+  Gejala   : Saat pemain jatuh ke void, mereka langsung respawn tanpa efek.
+             Tidak ada red flash, sound, atau teks "Oops!".
+  Solusi   : Tambah LocalScript yang mendeteksi kematian dan menampilkan
+             efek vignette merah singkat + suara "ouch" + teks respawn.
+
+MASALAH #8 — PERFORMANCE: TERLALU BANYAK NEON PARTS
+  Gejala   : Beacon, checkpoint pad, portal, finish area — semua pakai Neon.
+             Di perangkat low-end, ini menyebabkan frame drop.
+  Solusi   : Batasi Neon hanya pada elemen paling penting (checkpoint, finish).
+             Ganti decoration Neon dengan material Smooth atau SmoothPlastic
+             dengan PointLight di dalamnya.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  BAGIAN 3 — APA YANG PERLU DITINGKATKAN (POLISH & FITUR BARU)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PENINGKATAN VISUAL
+  [ ] Sky: Ganti Sky default dengan Sky yang konsisten tema (biru cerah/senja)
+  [ ] Lobby: Tambah tanaman, pohon palem, atau dekorasi pantai yang ringan
+  [ ] Stage: Setiap stage punya palet warna yang berbeda (bukan semua abu-abu)
+  [ ] Platform animasi: Beberapa platform bergerak naik-turun atau berputar
+  [ ] Particle: Setiap checkpoint punya emitter partikel bintang kecil
+  [ ] Finish: Tambah confetti ParticleEmitter yang aktif saat pemain finish
+
+PENINGKATAN GAMEPLAY
+  [ ] Moving platforms di Stage 3 dan 5 supaya lebih menantang
+  [ ] Spinning obstacles (gear/cylinder yang berputar)
+  [ ] Time bonus: Jika finish cepat, dapat coin ekstra
+  [ ] Death counter yang terlihat di HUD (sudah ada tapi perlu lebih menonjol)
+  [ ] Stage skip: Pemain bisa bayar coin untuk lompat 1 stage (bukan gamepass)
+
+PENINGKATAN PROGRESSION & RETENSI
+  [ ] Badge/achievement lokal: "First Clear", "Speed Demon", "No Death Run"
+  [ ] Challenge harian: "Finish dalam 3 menit" -> reward bonus
+  [ ] Profile card: Tampilkan stats pemain (total coin, win rate, best time)
+  [ ] Teman challenge: Bisa lihat best time teman di in-game billboard
+
+PENINGKATAN AUDIO
+  [ ] Background music yang looping di lobby (bukan hanya ambient)
+  [ ] Musik yang berubah per stage (lebih intens di stage akhir)
+  [ ] Jingle pendek saat collect coin
+  [ ] Drum roll saat countdown (3...2...1...GO!)
+
+PENINGKATAN UI/UX
+  [ ] Navbar tipis di atas: ikon leaderboard, ikon shop, ikon profil
+  [ ] Mini-map atau progress bar horizontal yang menunjukkan posisi di course
+  [ ] Animasi transisi masuk/keluar untuk setiap overlay
+  [ ] Font konsisten (saat ini ada campuran GothamBlack dan GothamMedium)
+  [ ] Color coding yang lebih konsisten (kuning = premium, biru = info)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  BAGIAN 4 — PROMPT UNTUK AI (SIAP PAKAI)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Gunakan prompt berikut ketika meminta AI untuk melanjutkan pengembangan:
+
+────────────────────────────────────────────────────────────────────────────────
+PROMPT UTAMA (salin-tempel):
+────────────────────────────────────────────────────────────────────────────────
+
+Saya sedang mengembangkan game obby Roblox bernama "Stone Academy Rush"
+menggunakan Rojo (source-first workflow) di VS Code. Proyek ini sudah memiliki:
+
+SISTEM YANG SUDAH ADA:
+- 6 stage obby dengan checkpoint system
+- Coin economy + trail shop
+- Global leaderboard waktu & wins (OrderedDataStore)
+- Daily reward streak (7 hari)
+- Gamepass: Double Coins, VIP Lounge
+- Dev Product: +120 Coins, +350 Coins, Skip Stage
+- Menu utama, shop overlay, finish overlay, countdown
+- Ambient sound, checkpoint feedback, finish celebration
+- Custom loading splash
+
+FILE UTAMA:
+- src/ServerScriptService/StoneAcademy.server.lua (world builder)
+- src/ServerScriptService/StoneAcademySystems.server.lua (game systems)
+- src/StarterPlayer/StarterPlayerScripts/StoneAcademyMetaUi.client.lua (UI)
+- src/StarterPlayer/StarterPlayerScripts/StoneAcademyHud.client.lua (HUD)
+- src/ReplicatedStorage/Shared/CourseConfig.lua (tema & config stage)
+- src/ReplicatedStorage/Shared/MetaConfig.lua (meta config)
+
+MASALAH YANG PERLU DIPERBAIKI SEKARANG:
+[sebutkan masalah spesifik dari Bagian 2 di atas]
+
+YANG INGIN SAYA TAMBAHKAN:
+[sebutkan peningkatan spesifik dari Bagian 3 di atas]
+
+ATURAN PENTING:
+1. Jangan ubah logika sistem yang sudah berjalan (DataStore, checkpoint, dll)
+2. Semua perubahan harus bisa di-build dengan Rojo
+3. Kode harus Luau-valid (tidak ada syntax error)
+4. Optimasi untuk performa: hindari terlalu banyak Neon parts
+5. UI harus mobile-friendly (tombol minimal 44px tinggi)
+6. Semua teks harus dalam bahasa Indonesia dan ditujukan untuk pemain
+
+────────────────────────────────────────────────────────────────────────────────
+PROMPT KHUSUS — PERBAIKI UI MENUMPUK:
+────────────────────────────────────────────────────────────────────────────────
+
+Di StoneAcademyMetaUi.client.lua, panel "Global Speedrun" dan "Run Status"
+selalu muncul di pojok kiri dan menimpa menu utama. Rancang ulang sistem
+visibilitas UI dengan aturan berikut:
+
+1. Saat menu utama (overlay) terbuka:
+   - SEMBUNYIKAN semua panel samping (leaderboard, status, widget dock)
+   - Hanya tampilkan menu panel di tengah layar
+   - Ada tombol CLOSE yang jelas di pojok kanan atas menu panel
+
+2. Saat sedang dalam run (hasStartedRun == true):
+   - SEMBUNYIKAN menu utama
+   - TAMPILKAN HUD tipis di atas (waktu, stage, coins)
+   - SEMBUNYIKAN leaderboard panel (terlalu mengganggu saat berlari)
+   - TAMPILKAN tombol kecil "Boards" di pojok kanan untuk buka leaderboard
+
+3. Saat idle di lobby (belum mulai run, menu sudah ditutup):
+   - TAMPILKAN panel leaderboard di pojok kiri (bisa di-close)
+   - TAMPILKAN panel status ringkas di pojok kiri bawah (bisa di-close)
+   - Ada navbar tipis di atas dengan: [Leaderboard] [Shop] [Profile] [Play]
+
+4. Saat finish overlay terbuka:
+   - SEMBUNYIKAN semua panel lain
+   - Hanya finish panel yang terlihat
+   - Ada tombol CLOSE/X di pojok kanan atas finish panel
+
+Implementasikan ini dengan mengubah fungsi updateAuxPanelsVisibility() dan
+menambahkan state machine sederhana dengan enum: MENU, LOBBY, RUNNING, FINISH.
+
+────────────────────────────────────────────────────────────────────────────────
+PROMPT KHUSUS — TAMBAH FITUR MOVING PLATFORM:
+────────────────────────────────────────────────────────────────────────────────
+
+Di StoneAcademy.server.lua, tambahkan fungsi createMovingPlatform() yang:
+1. Membuat Part yang bergerak antara dua titik (posA dan posB)
+2. Menggunakan TweenService dengan EasingStyle.Sine untuk gerakan halus
+3. Platform bergerak bolak-balik secara otomatis
+4. Ada parameter: name, size, posA, posB, duration, color
+5. Tambahkan 3 moving platform di Stage 3 (Event Ride)
+
+Gunakan fungsi ini dengan safeBuildStep supaya jika gagal tidak merusak stage lain.
+
+────────────────────────────────────────────────────────────────────────────────
+PROMPT KHUSUS — TAMBAH VISUAL FEEDBACK KEMATIAN:
+────────────────────────────────────────────────────────────────────────────────
+
+Di StoneAcademyHud.client.lua, tambahkan sistem death feedback:
+1. Saat pemain mati (Humanoid.Died), tampilkan vignette merah di tepi layar
+2. Vignette fade in 0.15 detik, lalu fade out 0.6 detik
+3. Tampilkan teks "Respawning..." di tengah layar selama 1.2 detik
+4. Putar sound pendek (rbxassetid://5221638920 — "ouch" sound publik)
+5. Teks counter kematian di HUD naik 1
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  BAGIAN 5 — PRIORITAS URUTAN PENGERJAAN (ROADMAP)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SPRINT 1 — STABILISASI (KERJAKAN INI DULU)
+  1. Perbaiki UI menumpuk → state machine MENU/LOBBY/RUNNING/FINISH
+  2. Ganti teks developer di menu → copy yang ditujukan pemain
+  3. Pindahkan semua monetization ke Store modal terpisah
+  4. Pastikan tombol Close di semua overlay benar-benar berfungsi
+  5. Build + test di Studio sampai tidak ada panel yang stuck
+
+SPRINT 2 — GAMEPLAY POLISH
+  1. Tambah moving platform di Stage 3 dan Stage 5
+  2. Tambah visual feedback kematian (vignette merah + teks)
+  3. Tambah stage gate (portal fisik) dengan nama stage
+  4. Tambah papan tutorial di lobby
+
+SPRINT 3 — AUDIO & VISUAL
+  1. Ganti semua rbxasset:// sound ID ke rbxassetid://
+  2. Tambah background music di lobby
+  3. Tambah confetti ParticleEmitter di finish area
+  4. Kurangi jumlah Neon parts di decoration, ganti dengan PointLight
+
+SPRINT 4 — KONTEN & RETENSI
+  1. Tambah challenge harian
+  2. Tambah profile card dengan stats
+  3. Tambah 1 stage bonus (Stage 7 - Expert Mode) yang unlock setelah win pertama
+  4. Submit ke Roblox untuk review publish
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  BAGIAN 6 — UKURAN FILE & KESEHATAN PROYEK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+File yang terlalu besar dan perlu dipecah:
+  - StoneAcademyMetaUi.client.lua   (~1300 baris) → pisah ke MenuUi + HudUi
+  - StoneAcademy.server.lua         (~900+ baris)  → pisah ke WorldBuilder + Decorations
+  - StoneAcademySystems.server.lua  (~600+ baris)  → sudah lumayan, bisa tetap
+
+Konvensi kode yang perlu distandarkan:
+  - Gunakan SCREAMING_SNAKE_CASE untuk konstanta
+  - Gunakan PascalCase untuk fungsi besar/public
+  - Gunakan camelCase untuk variabel lokal
+  - Tambah komentar section header (-- === SECTION NAME ===)
+
+================================================================================
+  RINGKASAN EKSEKUTIF
+================================================================================
+
+Game ini sudah punya fondasi yang solid: DataStore, economy, leaderboard,
+daily reward, dan 6 stage obby semuanya bekerja. Yang kurang adalah:
+
+  1. UI terlalu sibuk → pemain bingung di mana harus klik
+  2. Copy teks belum player-facing → terasa seperti demo developer
+  3. Tidak ada state machine UI yang jelas → panel menumpuk
+  4. Gameplay kurang variasi → semua platform statis kecuali Stage 3
+  5. Tidak ada onboarding → pemain baru tidak tahu cara main
+
+Fokus utama SEKARANG: rapikan UI dulu sampai bisa di-close dengan mudah,
+baru lanjut ke konten baru. Game yang terasa rapi > game yang feature-rich
+tapi membingungkan.
+
+================================================================================

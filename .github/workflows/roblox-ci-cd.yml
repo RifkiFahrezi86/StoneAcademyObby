@@ -1,0 +1,97 @@
+name: Roblox CI/CD
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "default.project.json"
+      - "aftman.toml"
+      - ".github/workflows/roblox-ci-cd.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "default.project.json"
+      - "aftman.toml"
+      - ".github/workflows/roblox-ci-cd.yml"
+  workflow_dispatch:
+    inputs:
+      version_type:
+        description: "Roblox publish mode"
+        required: true
+        default: "published"
+        type: choice
+        options:
+          - published
+          - saved
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Aftman
+        uses: ok-nick/setup-aftman@v0
+
+      - name: Install Roblox CLI tools
+        run: aftman install
+
+      - name: Build Roblox place
+        run: rojo build default.project.json -o StoneAcademyObby.rbxlx
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StoneAcademyObby
+          path: StoneAcademyObby.rbxlx
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: StoneAcademyObby
+          path: .
+
+      - name: Install Aftman
+        uses: ok-nick/setup-aftman@v0
+
+      - name: Install Roblox CLI tools
+        run: aftman install
+
+      - name: Validate deploy secrets
+        shell: bash
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          ROBLOX_UNIVERSE_ID: ${{ secrets.ROBLOX_UNIVERSE_ID }}
+          ROBLOX_PLACE_ID: ${{ secrets.ROBLOX_PLACE_ID }}
+        run: |
+          for name in ROBLOX_API_KEY ROBLOX_UNIVERSE_ID ROBLOX_PLACE_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub secret: $name"
+              exit 1
+            fi
+          done
+
+      - name: Publish place to Roblox
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          ROBLOX_UNIVERSE_ID: ${{ secrets.ROBLOX_UNIVERSE_ID }}
+          ROBLOX_PLACE_ID: ${{ secrets.ROBLOX_PLACE_ID }}
+          VERSION_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.version_type || 'published' }}
+        run: |
+          rbxcloud experience publish \
+            --api-key "$ROBLOX_API_KEY" \
+            --universe-id "$ROBLOX_UNIVERSE_ID" \
+            --place-id "$ROBLOX_PLACE_ID" \
+            --version-type "$VERSION_TYPE" \
+            --filename StoneAcademyObby.rbxlx
